@@ -58,6 +58,14 @@ public final class LibraryService {
         return snapshot.stream().filter(t -> t.matches(query.trim())).toList();
     }
 
+    public int fileCount() {
+        return snapshot.size();
+    }
+
+    public long totalBytes() {
+        return snapshot.stream().mapToLong(Track::size).sum();
+    }
+
     public Optional<Track> findById(String id) {
         return snapshot.stream().filter(t -> t.id().equals(id)).findFirst();
     }

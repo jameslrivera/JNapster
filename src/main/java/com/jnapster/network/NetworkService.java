@@ -1,9 +1,9 @@
 package com.jnapster.network;
 
 import com.jnapster.library.LibraryService;
-import com.jnapster.model.Download;
 import com.jnapster.model.Peer;
 import com.jnapster.model.RemoteTrack;
+import com.jnapster.model.Transfer;
 import com.jnapster.settings.Settings;
 
 import java.io.IOException;
@@ -14,6 +14,8 @@ import java.util.List;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 public final class NetworkService {
@@ -33,11 +35,16 @@ public final class NetworkService {
         t.setDaemon(true);
         return t;
     });
+    private final ScheduledExecutorService stats = Executors.newSingleThreadScheduledExecutor(r -> {
+        Thread t = new Thread(r, "network-stats");
+        t.setDaemon(true);
+        return t;
+    });
     private int port = -1;
 
-    public NetworkService(Settings settings, LibraryService library) {
+    public NetworkService(Settings settings, LibraryService library, Consumer<Transfer> onUpload) {
         this.settings = settings;
-        this.server = new PeerServer(library, settings::getUserName);
+        this.server = new PeerServer(library, settings::getUserName, onUpload);
         this.discovery = new DiscoveryService(registry, settings::getUserName, Settings.DISCOVERY_PORT);
     }
 
@@ -49,7 +56,7 @@ public final class NetworkService {
         return port;
     }
 
-    public void start() throws IOException {
+    public void start(Runnable onStats) throws IOException {
         int candidate = settings.getPort();
         IOException last = null;
         for (int i = 0; i < 10; i++) {
@@ -64,11 +71,13 @@ public final class NetworkService {
             throw last;
         }
         discovery.start(port);
+        stats.scheduleWithFixedDelay(() -> refreshStats(onStats), 2, 15, TimeUnit.SECONDS);
     }
 
     public void stop() {
         discovery.stop();
         server.stop();
+        stats.shutdownNow();
         workers.shutdownNow();
         downloads.shutdownNow();
     }
@@ -77,6 +86,7 @@ public final class NetworkService {
         return CompletableFuture.supplyAsync(() -> {
             try {
                 Peer peer = new Peer(client.hello(host, peerPort), host, peerPort);
+                client.stats(peer);
                 registry.pin(peer);
                 return peer;
             } catch (IOException e) {
@@ -102,16 +112,32 @@ public final class NetworkService {
         });
     }
 
-    public void download(Download download, Consumer<Path> onComplete) {
+    public void download(Transfer transfer, Consumer<Path> onComplete) {
         downloads.submit(() -> {
-            download.update(0, "Connecting");
+            if (transfer.isCancelled()) {
+                return;
+            }
+            transfer.setStatus(Transfer.CONNECTING);
             try {
-                Path file = client.download(download, settings.getDownloadFolder());
-                download.update(1, "Complete");
+                Path file = client.download(transfer, settings.getDownloadFolder(), settings.getUserName());
+                transfer.complete();
                 onComplete.accept(file);
             } catch (IOException e) {
-                download.update(0, "Failed: " + e.getMessage());
+                if (!transfer.isCancelled()) {
+                    transfer.fail(e.getMessage());
+                }
             }
         });
+    }
+
+    private void refreshStats(Runnable onStats) {
+        for (Peer peer : registry.snapshot()) {
+            try {
+                client.stats(peer);
+            } catch (IOException ignored) {
+            }
+        }
+        registry.changed();
+        onStats.run();
     }
 }

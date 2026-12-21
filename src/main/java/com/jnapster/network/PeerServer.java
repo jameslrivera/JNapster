@@ -2,6 +2,7 @@ package com.jnapster.network;
 
 import com.jnapster.library.LibraryService;
 import com.jnapster.model.Track;
+import com.jnapster.model.Transfer;
 
 import java.io.BufferedOutputStream;
 import java.io.IOException;
@@ -13,12 +14,14 @@ import java.nio.file.Files;
 import java.util.Optional;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 import java.util.function.Supplier;
 
 public final class PeerServer {
 
     private final LibraryService library;
     private final Supplier<String> userName;
+    private final Consumer<Transfer> onUpload;
     private final ExecutorService pool = Executors.newFixedThreadPool(8, r -> {
         Thread t = new Thread(r, "peer-server");
         t.setDaemon(true);
@@ -26,9 +29,10 @@ public final class PeerServer {
     });
     private ServerSocket server;
 
-    public PeerServer(LibraryService library, Supplier<String> userName) {
+    public PeerServer(LibraryService library, Supplier<String> userName, Consumer<Transfer> onUpload) {
         this.library = library;
         this.userName = userName;
+        this.onUpload = onUpload;
     }
 
     public int start(int port) throws IOException {
@@ -74,8 +78,9 @@ public final class PeerServer {
             String argument = parts.length > 1 ? parts[1] : "";
             switch (command) {
                 case Protocol.HELLO -> Protocol.writeLine(out, Protocol.MAGIC + " " + Protocol.clean(userName.get()));
+                case Protocol.STATS -> Protocol.writeLine(out, Protocol.STATS + " " + library.fileCount() + " " + library.totalBytes());
                 case Protocol.SEARCH -> sendResults(out, argument);
-                case Protocol.GET -> sendFile(out, argument.trim());
+                case Protocol.GET -> sendFile(socket, out, argument);
                 default -> Protocol.writeLine(out, Protocol.ERR + " unknown command");
             }
             out.flush();
@@ -96,14 +101,38 @@ public final class PeerServer {
         Protocol.writeLine(out, Protocol.END);
     }
 
-    private void sendFile(OutputStream out, String id) throws IOException {
+    private void sendFile(Socket socket, OutputStream out, String argument) throws IOException {
+        String[] parts = argument.split(Protocol.SEP, 2);
+        String id = parts[0].trim();
+        String requester = parts.length > 1 && !parts[1].isBlank() ? parts[1].trim() : socket.getInetAddress().getHostAddress();
         Optional<Track> track = library.findById(id);
         if (track.isEmpty() || !Files.isRegularFile(track.get().file())) {
             Protocol.writeLine(out, Protocol.ERR + " not found");
             return;
         }
         long size = Files.size(track.get().file());
+        Transfer upload = Transfer.upload(track.get().fileName(), requester, size);
+        onUpload.accept(upload);
+        socket.setSoTimeout(30000);
         Protocol.writeLine(out, Protocol.OK + " " + size);
-        Files.copy(track.get().file(), out);
+        upload.begin(size);
+        try (InputStream file = Files.newInputStream(track.get().file())) {
+            byte[] buffer = new byte[64 * 1024];
+            long sent = 0;
+            int read;
+            while ((read = file.read(buffer)) != -1) {
+                if (upload.isCancelled()) {
+                    return;
+                }
+                out.write(buffer, 0, read);
+                sent += read;
+                upload.progress(sent, size);
+            }
+            out.flush();
+            upload.complete();
+        } catch (IOException e) {
+            upload.fail(e.getMessage());
+            throw e;
+        }
     }
 }

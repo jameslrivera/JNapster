@@ -55,6 +55,10 @@ public final class PeerRegistry {
         }
     }
 
+    public void changed() {
+        refresh();
+    }
+
     private void refresh() {
         List<Peer> copy = snapshot();
         Platform.runLater(() -> observable.setAll(copy));

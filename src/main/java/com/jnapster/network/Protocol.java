@@ -12,6 +12,7 @@ public final class Protocol {
     public static final String HELLO = "HELLO";
     public static final String SEARCH = "SEARCH";
     public static final String GET = "GET";
+    public static final String STATS = "STATS";
     public static final String RESULT = "RESULT";
     public static final String END = "END";
     public static final String OK = "OK";
