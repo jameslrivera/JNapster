@@ -1,0 +1,139 @@
+.root {
+    -fx-font-family: "Helvetica Neue", "Segoe UI", sans-serif;
+    -fx-font-size: 13px;
+    -fx-base: #1b2130;
+    -fx-background: #141925;
+    -fx-control-inner-background: #1b2130;
+    -fx-control-inner-background-alt: #1f2638;
+    -fx-accent: #2f80ff;
+    -fx-focus-color: #2f80ff;
+    -fx-faint-focus-color: transparent;
+    -fx-text-fill: #e6ebf5;
+}
+
+.root-pane {
+    -fx-background-color: #141925;
+}
+
+.header {
+    -fx-background-color: linear-gradient(to right, #0d2a5c, #1f4fa8);
+    -fx-padding: 12 18 12 18;
+}
+
+.logo {
+    -fx-font-size: 22px;
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.status {
+    -fx-text-fill: #c9d6f2;
+}
+
+.page {
+    -fx-padding: 14;
+}
+
+.muted {
+    -fx-text-fill: #8a96b0;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+    -fx-background-color: #141925;
+}
+
+.tab-pane .tab {
+    -fx-background-color: #1b2130;
+    -fx-padding: 6 16 6 16;
+}
+
+.tab-pane .tab:selected {
+    -fx-background-color: #2f80ff;
+}
+
+.tab-pane .tab .tab-label {
+    -fx-text-fill: #e6ebf5;
+}
+
+.table-view {
+    -fx-background-color: #1b2130;
+}
+
+.table-view .column-header,
+.table-view .column-header-background,
+.table-view .filler {
+    -fx-background-color: #222a3d;
+}
+
+.table-view .column-header .label {
+    -fx-text-fill: #b9c5de;
+    -fx-font-weight: bold;
+}
+
+.table-row-cell:selected {
+    -fx-background-color: #2f80ff;
+}
+
+.text-field {
+    -fx-background-color: #1f2638;
+    -fx-text-fill: #e6ebf5;
+    -fx-prompt-text-fill: #6c7894;
+    -fx-background-radius: 6;
+    -fx-padding: 7 10 7 10;
+}
+
+.button {
+    -fx-background-color: #2a3350;
+    -fx-text-fill: #e6ebf5;
+    -fx-background-radius: 6;
+    -fx-padding: 7 14 7 14;
+    -fx-cursor: hand;
+}
+
+.button:hover {
+    -fx-background-color: #34406a;
+}
+
+.button.accent {
+    -fx-background-color: #2f80ff;
+    -fx-text-fill: white;
+}
+
+.button.accent:hover {
+    -fx-background-color: #4a92ff;
+}
+
+.player {
+    -fx-background-color: #0f1320;
+    -fx-border-color: #222a3d;
+    -fx-border-width: 1 0 0 0;
+}
+
+.transport {
+    -fx-background-color: transparent;
+    -fx-font-size: 18px;
+    -fx-padding: 4 8 4 8;
+}
+
+.transport.play {
+    -fx-background-color: #2f80ff;
+    -fx-background-radius: 20;
+    -fx-text-fill: white;
+    -fx-min-width: 40;
+    -fx-min-height: 40;
+}
+
+.now-playing {
+    -fx-font-weight: bold;
+    -fx-text-fill: white;
+}
+
+.progress-bar .bar {
+    -fx-background-color: #2f80ff;
+    -fx-background-insets: 0;
+    -fx-background-radius: 4;
+}
+
+.list-view {
+    -fx-background-color: #1b2130;
+}
