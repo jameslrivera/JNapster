@@ -1,0 +1,17 @@
+target/
+.DS_Store
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+out/
+.claude/
+CLAUDE.md
+CLAUDE.local.md
+.mcp.json
+notes/
+*.notes.md
+NOTES.md
+TODO.md
