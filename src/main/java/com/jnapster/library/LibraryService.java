@@ -17,7 +17,7 @@ import java.util.stream.Stream;
 
 public final class LibraryService {
 
-    private static final Set<String> EXTENSIONS = Set.of("mp3", "m4a", "aac", "wav", "aiff");
+    private static final Set<String> EXTENSIONS = Set.of("mp3", "mp4", "m4a", "aac", "wav", "aif", "aiff");
 
     private final ObservableList<Track> tracks = FXCollections.observableArrayList();
     private final List<Track> snapshot = new CopyOnWriteArrayList<>();
