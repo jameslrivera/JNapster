@@ -15,10 +15,10 @@ public class App extends Application {
     @Override
     public void start(Stage stage) throws IOException {
         FXMLLoader loader = new FXMLLoader(App.class.getResource("view/main.fxml"));
-        Scene scene = new Scene(loader.load(), 1100, 720);
+        Scene scene = new Scene(loader.load(), 1000, 680);
         scene.getStylesheets().add(App.class.getResource("css/style.css").toExternalForm());
         controller = loader.getController();
-        stage.setTitle("JNapster");
+        stage.setTitle("JNapster v1.0");
         stage.setMinWidth(860);
         stage.setMinHeight(560);
         stage.setScene(scene);

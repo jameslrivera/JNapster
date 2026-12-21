@@ -3,130 +3,209 @@
 <?import javafx.geometry.Insets?>
 <?import javafx.scene.control.Button?>
 <?import javafx.scene.control.Label?>
-<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Menu?>
+<?import javafx.scene.control.MenuBar?>
+<?import javafx.scene.control.MenuItem?>
+<?import javafx.scene.control.SeparatorMenuItem?>
 <?import javafx.scene.control.Slider?>
-<?import javafx.scene.control.Tab?>
-<?import javafx.scene.control.TabPane?>
+<?import javafx.scene.control.SplitPane?>
 <?import javafx.scene.control.TableColumn?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TextField?>
+<?import javafx.scene.control.ToggleButton?>
 <?import javafx.scene.layout.BorderPane?>
 <?import javafx.scene.layout.GridPane?>
 <?import javafx.scene.layout.HBox?>
 <?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.shape.SVGPath?>
 
 <BorderPane xmlns="http://javafx.com/javafx/21" xmlns:fx="http://javafx.com/fxml/1"
-            fx:controller="com.jnapster.ui.MainController" styleClass="root-pane">
+            fx:controller="com.jnapster.ui.MainController" styleClass="window">
 
     <top>
-        <HBox styleClass="header" alignment="CENTER_LEFT" spacing="12">
-            <Label text="JNapster" styleClass="logo"/>
-            <Region HBox.hgrow="ALWAYS"/>
-            <Label fx:id="statusLabel" styleClass="status"/>
-        </HBox>
+        <VBox>
+            <MenuBar>
+                <Menu text="_File">
+                    <MenuItem text="Preferences..." onAction="#onShowPreferences"/>
+                    <MenuItem text="Rescan Library" onAction="#onRescan"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Exit" onAction="#onExit"/>
+                </Menu>
+                <Menu text="_Actions">
+                    <MenuItem text="Play / Pause" onAction="#onTogglePlay"/>
+                    <MenuItem text="Next Song" onAction="#onNext"/>
+                    <MenuItem text="Previous Song" onAction="#onPrevious"/>
+                    <SeparatorMenuItem/>
+                    <MenuItem text="Clear Finished Transfers" onAction="#onClearFinished"/>
+                </Menu>
+                <Menu text="_Help">
+                    <MenuItem text="About JNapster" onAction="#onAbout"/>
+                </Menu>
+            </MenuBar>
+            <HBox styleClass="nav-bar" spacing="4">
+                <ToggleButton fx:id="libraryNav" text="Library" styleClass="nav-button">
+                    <graphic><SVGPath content="M0 2 H5 L6.5 3.5 H13 V12 H0 Z" styleClass="icon, icon-folder"/></graphic>
+                </ToggleButton>
+                <ToggleButton fx:id="searchNav" text="Search" styleClass="nav-button">
+                    <graphic><SVGPath content="M5 0 A5 5 0 1 0 5.01 0 Z M5 2 A3 3 0 1 1 4.99 2 Z M8.5 8.5 L13 13 L12 14 L7.5 9.5 Z" styleClass="icon, icon-search"/></graphic>
+                </ToggleButton>
+                <ToggleButton fx:id="hotListNav" text="Hot List" styleClass="nav-button">
+                    <graphic><SVGPath content="M6.5 0 A3 3 0 1 0 6.51 0 Z M0 13 C0 7 13 7 13 13 Z" styleClass="icon, icon-user"/></graphic>
+                </ToggleButton>
+                <ToggleButton fx:id="transferNav" text="Transfer" styleClass="nav-button">
+                    <graphic><SVGPath content="M3 0 L6 4 H4 V10 H2 V4 H0 Z M10 13 L7 9 H9 V3 H11 V9 H13 Z" styleClass="icon, icon-transfer"/></graphic>
+                </ToggleButton>
+                <ToggleButton fx:id="preferencesNav" text="Preferences" styleClass="nav-button">
+                    <graphic><SVGPath content="M5.5 0 H7.5 L8 2 L10 1 L11.5 2.5 L10.5 4.5 L13 5.5 V7.5 L10.5 8.5 L11.5 10.5 L10 12 L8 11 L7.5 13 H5.5 L5 11 L3 12 L1.5 10.5 L2.5 8.5 L0 7.5 V5.5 L2.5 4.5 L1.5 2.5 L3 1 L5 2 Z M6.5 4.5 A2 2 0 1 0 6.51 4.5 Z" styleClass="icon, icon-gear"/></graphic>
+                </ToggleButton>
+            </HBox>
+        </VBox>
     </top>
 
     <center>
-        <TabPane fx:id="tabs" tabClosingPolicy="UNAVAILABLE">
-            <Tab text="Library">
-                <VBox spacing="10" styleClass="page">
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <TextField fx:id="libraryFilter" promptText="Filter your library" HBox.hgrow="ALWAYS"/>
-                        <Button text="Rescan" onAction="#onRescan"/>
-                    </HBox>
-                    <TableView fx:id="libraryTable" VBox.vgrow="ALWAYS">
+        <StackPane styleClass="content">
+            <VBox fx:id="libraryView" spacing="6" styleClass="view">
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                    <Label text="Filter:"/>
+                    <TextField fx:id="libraryFilter" HBox.hgrow="ALWAYS"/>
+                    <Button text="Play" onAction="#onPlaySelected"/>
+                    <Button text="Rescan" onAction="#onRescan"/>
+                </HBox>
+                <TableView fx:id="libraryTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="libFileCol" text="Filename" prefWidth="340"/>
+                        <TableColumn fx:id="libSizeCol" text="File Size" prefWidth="110"/>
+                        <TableColumn fx:id="libArtistCol" text="Artist" prefWidth="200"/>
+                        <TableColumn fx:id="libTitleCol" text="Title" prefWidth="240"/>
+                    </columns>
+                </TableView>
+            </VBox>
+
+            <VBox fx:id="searchView" spacing="6" styleClass="view" visible="false">
+                <VBox styleClass="group-box" spacing="6">
+                    <Label text="Search for music" styleClass="group-title"/>
+                    <GridPane hgap="6" vgap="6">
+                        <Label text="Artist:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="artistField" prefWidth="280" onAction="#onSearch" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Title:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+                        <TextField fx:id="titleField" prefWidth="280" onAction="#onSearch" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
+                        <Button text="Find It!" onAction="#onSearch" prefWidth="110" GridPane.rowIndex="0" GridPane.columnIndex="2"/>
+                        <Button text="Clear Fields" onAction="#onClearSearch" prefWidth="110" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                    </GridPane>
+                </VBox>
+                <TableView fx:id="resultsTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="resFileCol" text="Filename" prefWidth="320"/>
+                        <TableColumn fx:id="resSizeCol" text="File Size" prefWidth="100"/>
+                        <TableColumn fx:id="resArtistCol" text="Artist" prefWidth="170"/>
+                        <TableColumn fx:id="resTitleCol" text="Title" prefWidth="190"/>
+                        <TableColumn fx:id="resUserCol" text="User" prefWidth="120"/>
+                    </columns>
+                </TableView>
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                    <Button text="Get Selected Song(s)" onAction="#onDownloadSelected"/>
+                    <Region HBox.hgrow="ALWAYS"/>
+                    <Label fx:id="searchStatus"/>
+                </HBox>
+            </VBox>
+
+            <VBox fx:id="hotListView" spacing="6" styleClass="view" visible="false">
+                <HBox spacing="6" alignment="CENTER_LEFT">
+                    <Label text="Host:"/>
+                    <TextField fx:id="peerHostField" HBox.hgrow="ALWAYS"/>
+                    <Label text="Port:"/>
+                    <TextField fx:id="peerPortField" prefWidth="70"/>
+                    <Button text="Add User" onAction="#onAddPeer"/>
+                    <Button text="Remove" onAction="#onRemovePeer"/>
+                </HBox>
+                <TableView fx:id="peerTable" VBox.vgrow="ALWAYS">
+                    <columns>
+                        <TableColumn fx:id="peerNameCol" text="User" prefWidth="200"/>
+                        <TableColumn fx:id="peerAddressCol" text="Address" prefWidth="200"/>
+                        <TableColumn fx:id="peerFilesCol" text="Files" prefWidth="100"/>
+                        <TableColumn fx:id="peerBytesCol" text="Library Size" prefWidth="120"/>
+                    </columns>
+                </TableView>
+                <Label fx:id="peerStatus"/>
+            </VBox>
+
+            <VBox fx:id="transferView" styleClass="view" visible="false">
+                <SplitPane fx:id="transferSplit" orientation="VERTICAL" dividerPositions="0.5" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="downloadsTable">
                         <columns>
-                            <TableColumn fx:id="libArtistCol" text="Artist" prefWidth="260"/>
-                            <TableColumn fx:id="libTitleCol" text="Title" prefWidth="380"/>
-                            <TableColumn fx:id="libSizeCol" text="Size" prefWidth="110"/>
+                            <TableColumn fx:id="dlFileCol" text="Filename" prefWidth="250"/>
+                            <TableColumn fx:id="dlSizeCol" text="File Size" prefWidth="140"/>
+                            <TableColumn fx:id="dlUserCol" text="User" prefWidth="100"/>
+                            <TableColumn fx:id="dlStatusCol" text="Status" prefWidth="110"/>
+                            <TableColumn fx:id="dlProgressCol" text="Progress" prefWidth="100"/>
+                            <TableColumn fx:id="dlRateCol" text="Rate" prefWidth="80"/>
+                            <TableColumn fx:id="dlTimeCol" text="Time Left" prefWidth="80"/>
                         </columns>
                     </TableView>
-                </VBox>
-            </Tab>
-
-            <Tab text="Search">
-                <VBox spacing="10" styleClass="page">
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <TextField fx:id="searchField" promptText="Search peers for artists or songs" HBox.hgrow="ALWAYS" onAction="#onSearch"/>
-                        <Button text="Search" onAction="#onSearch" styleClass="accent"/>
-                        <Button text="Download" onAction="#onDownloadSelected"/>
-                    </HBox>
-                    <TableView fx:id="resultsTable" VBox.vgrow="ALWAYS">
+                    <TableView fx:id="uploadsTable">
                         <columns>
-                            <TableColumn fx:id="resArtistCol" text="Artist" prefWidth="220"/>
-                            <TableColumn fx:id="resTitleCol" text="Title" prefWidth="320"/>
-                            <TableColumn fx:id="resSizeCol" text="Size" prefWidth="100"/>
-                            <TableColumn fx:id="resPeerCol" text="Peer" prefWidth="200"/>
+                            <TableColumn fx:id="upFileCol" text="Filename" prefWidth="250"/>
+                            <TableColumn fx:id="upSizeCol" text="File Size" prefWidth="140"/>
+                            <TableColumn fx:id="upUserCol" text="User" prefWidth="100"/>
+                            <TableColumn fx:id="upStatusCol" text="Status" prefWidth="110"/>
+                            <TableColumn fx:id="upProgressCol" text="Progress" prefWidth="100"/>
+                            <TableColumn fx:id="upRateCol" text="Rate" prefWidth="80"/>
+                            <TableColumn fx:id="upTimeCol" text="Time Left" prefWidth="80"/>
                         </columns>
                     </TableView>
-                    <Label fx:id="searchStatus" styleClass="muted"/>
-                </VBox>
-            </Tab>
+                </SplitPane>
+                <HBox styleClass="concurrent-bar" alignment="CENTER" spacing="60">
+                    <Label fx:id="concurrentDownloads" text="Concurrent Downloads:   0"/>
+                    <Label fx:id="concurrentUploads" text="Concurrent Uploads:   0"/>
+                </HBox>
+                <HBox spacing="2">
+                    <Button text="Clear Finished" onAction="#onClearFinished" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                    <Button text="Cancel" onAction="#onCancelTransfer" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                </HBox>
+            </VBox>
 
-            <Tab text="Downloads">
-                <VBox spacing="10" styleClass="page">
-                    <TableView fx:id="downloadsTable" VBox.vgrow="ALWAYS">
-                        <columns>
-                            <TableColumn fx:id="dlTitleCol" text="File" prefWidth="380"/>
-                            <TableColumn fx:id="dlPeerCol" text="From" prefWidth="180"/>
-                            <TableColumn fx:id="dlProgressCol" text="Progress" prefWidth="200"/>
-                            <TableColumn fx:id="dlStatusCol" text="Status" prefWidth="200"/>
-                        </columns>
-                    </TableView>
-                </VBox>
-            </Tab>
-
-            <Tab text="Peers">
-                <VBox spacing="10" styleClass="page">
-                    <HBox spacing="8" alignment="CENTER_LEFT">
-                        <TextField fx:id="peerHostField" promptText="Host or IP" HBox.hgrow="ALWAYS"/>
-                        <TextField fx:id="peerPortField" promptText="Port" prefWidth="90"/>
-                        <Button text="Connect" onAction="#onAddPeer" styleClass="accent"/>
-                        <Button text="Remove" onAction="#onRemovePeer"/>
-                    </HBox>
-                    <ListView fx:id="peerList" VBox.vgrow="ALWAYS"/>
-                    <Label fx:id="peerStatus" styleClass="muted"/>
-                </VBox>
-            </Tab>
-
-            <Tab text="Settings">
-                <VBox spacing="10" styleClass="page">
-                    <GridPane hgap="10" vgap="10">
-                        <Label text="User name" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
-                        <TextField fx:id="userNameField" GridPane.rowIndex="0" GridPane.columnIndex="1" prefWidth="420"/>
-                        <Label text="Shared folder" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
+            <VBox fx:id="preferencesView" spacing="8" styleClass="view" visible="false">
+                <VBox styleClass="group-box" spacing="8">
+                    <Label text="Preferences" styleClass="group-title"/>
+                    <GridPane hgap="8" vgap="8">
+                        <Label text="User name:" GridPane.rowIndex="0" GridPane.columnIndex="0"/>
+                        <TextField fx:id="userNameField" prefWidth="360" GridPane.rowIndex="0" GridPane.columnIndex="1"/>
+                        <Label text="Shared folder:" GridPane.rowIndex="1" GridPane.columnIndex="0"/>
                         <TextField fx:id="shareFolderField" editable="false" GridPane.rowIndex="1" GridPane.columnIndex="1"/>
-                        <Button text="Choose" onAction="#onChooseShareFolder" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
-                        <Label text="Download folder" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
+                        <Button text="Browse..." onAction="#onChooseShareFolder" GridPane.rowIndex="1" GridPane.columnIndex="2"/>
+                        <Label text="Download folder:" GridPane.rowIndex="2" GridPane.columnIndex="0"/>
                         <TextField fx:id="downloadFolderField" editable="false" GridPane.rowIndex="2" GridPane.columnIndex="1"/>
-                        <Button text="Choose" onAction="#onChooseDownloadFolder" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
+                        <Button text="Browse..." onAction="#onChooseDownloadFolder" GridPane.rowIndex="2" GridPane.columnIndex="2"/>
                     </GridPane>
                     <HBox>
-                        <Button text="Save" onAction="#onSaveSettings" styleClass="accent"/>
+                        <Button text="Save" onAction="#onSaveSettings" prefWidth="90"/>
                     </HBox>
                 </VBox>
-            </Tab>
-        </TabPane>
+            </VBox>
+        </StackPane>
     </center>
 
     <bottom>
-        <HBox styleClass="player" alignment="CENTER_LEFT" spacing="10">
-            <padding>
-                <Insets top="10" right="14" bottom="10" left="14"/>
-            </padding>
-            <Button text="⏮" onAction="#onPrevious" styleClass="transport"/>
-            <Button fx:id="playButton" text="▶" onAction="#onTogglePlay" styleClass="transport, play"/>
-            <Button text="⏭" onAction="#onNext" styleClass="transport"/>
-            <VBox spacing="4" HBox.hgrow="ALWAYS">
-                <Label fx:id="nowPlayingLabel" text="Nothing playing" styleClass="now-playing"/>
-                <HBox spacing="8" alignment="CENTER_LEFT">
-                    <Slider fx:id="seekSlider" max="1" HBox.hgrow="ALWAYS"/>
-                    <Label fx:id="timeLabel" text="0:00 / 0:00" styleClass="muted"/>
-                </HBox>
-            </VBox>
-            <Label text="Vol" styleClass="muted"/>
-            <Slider fx:id="volumeSlider" max="1" prefWidth="110"/>
-        </HBox>
+        <VBox>
+            <HBox styleClass="player-bar" alignment="CENTER_LEFT" spacing="4">
+                <Button text="|◀" onAction="#onPrevious" styleClass="player-button"/>
+                <Button fx:id="playButton" text="▶" onAction="#onTogglePlay" styleClass="player-button"/>
+                <Button text="▶|" onAction="#onNext" styleClass="player-button"/>
+                <Label fx:id="nowPlayingLabel" text="Nothing playing" styleClass="sunken, now-playing" prefWidth="300" minWidth="120"/>
+                <Slider fx:id="seekSlider" max="1" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="timeLabel" text="0:00 / 0:00" styleClass="sunken" minWidth="80" alignment="CENTER"/>
+                <Label text="Volume:"/>
+                <Slider fx:id="volumeSlider" max="1" prefWidth="90"/>
+                <padding>
+                    <Insets top="3" right="4" bottom="3" left="4"/>
+                </padding>
+            </HBox>
+            <HBox styleClass="status-bar" spacing="2">
+                <Label fx:id="statusLabel" styleClass="sunken" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+                <Label fx:id="networkLabel" styleClass="sunken" maxWidth="Infinity" HBox.hgrow="ALWAYS"/>
+            </HBox>
+        </VBox>
     </bottom>
 </BorderPane>
