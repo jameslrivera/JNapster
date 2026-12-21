@@ -24,7 +24,12 @@ public record Track(String id, Path file, String artist, String title, long size
     }
 
     public boolean matches(String query) {
-        String q = query.toLowerCase();
-        return artist.toLowerCase().contains(q) || title.toLowerCase().contains(q);
+        String text = (artist + " " + title + " " + fileName()).toLowerCase();
+        for (String word : query.toLowerCase().trim().split("\\s+")) {
+            if (!word.isEmpty() && !text.contains(word)) {
+                return false;
+            }
+        }
+        return true;
     }
 }

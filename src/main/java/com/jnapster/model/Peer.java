@@ -8,6 +8,8 @@ public final class Peer {
     private final String host;
     private final int port;
     private volatile long lastSeen;
+    private volatile int fileCount;
+    private volatile long totalBytes;
 
     public Peer(String name, String host, int port) {
         this.name = name;
@@ -30,6 +32,19 @@ public final class Peer {
 
     public long getLastSeen() {
         return lastSeen;
+    }
+
+    public int getFileCount() {
+        return fileCount;
+    }
+
+    public long getTotalBytes() {
+        return totalBytes;
+    }
+
+    public void setStats(int files, long bytes) {
+        this.fileCount = files;
+        this.totalBytes = bytes;
     }
 
     public void touch() {
@@ -58,6 +73,6 @@ public final class Peer {
 
     @Override
     public String toString() {
-        return name + " (" + getAddress() + ")";
+        return name + "  (" + getAddress() + ")  " + fileCount + " files";
     }
 }
